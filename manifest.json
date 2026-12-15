@@ -1,6 +1,6 @@
 {
   "version": "4.2.2",
-  "package_url": "https://github.com/nicokelber-coder/nexus-optimizer-updates/releases/download/v4.2.0/nexus-data-4.2.0.zip",
-  "sha256": "10da205603ae4329a78e021573ebdbb0e0d8c2c80d16f543b925f2691a6a496a",
-  "notes": "Erstes Update-System und UI-Anpassungen"
+  "package_url": "https://github.com/nicokelber-coder/nexus-optimizer-updates/releases/download/v4.2.2/nexus-data-4.2.2.zip",
+  "sha256": "2a0bf3ea4f9d8ae3170db3922b273c5e2f26911a18a1a06995bc03e9a7636616",
+  "notes": "Stealth wird einmalig als Standard-Theme für bestehende Installationen gesetzt."
 }
