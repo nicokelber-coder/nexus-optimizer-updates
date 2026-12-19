@@ -1,6 +1,6 @@
 {
   "version": "4.5.1",
   "package_url": "https://github.com/nicokelber-coder/nexus-optimizer-updates/releases/download/v4.5.1/nexus-data-4.5.1.zip",
-  "sha256": "7b64ea0622d17494a432de7d1e840765022a2c31bbff27c12792f61edb5f0e27",
-  "notes": "This is a Test for Updates"
+  "sha256": "d667b1a343d450c1ce2b2174f64cc248fecd1168539b57ea73e4cf50521c0353",
+  "notes": "Update for the Updates System since its broken "
 }
