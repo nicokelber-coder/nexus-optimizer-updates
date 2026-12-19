@@ -1,36 +1,33 @@
 
-name: NEXUS Discord Release Notifier
+name: NEXUS Discord Update Center
 
 on:
   release:
     types: [published]
 
   workflow_dispatch:
-    inputs:
-      test_mode:
-        description: "Send a simple webhook test message"
-        required: true
-        type: boolean
-        default: true
 
 permissions:
   contents: read
 
 jobs:
   notify:
-    name: Send Discord Notification
+    name: Publish NEXUS Update
     runs-on: ubuntu-latest
 
     steps:
-      - name: Send Discord Notification
+      - name: Send Discord Update
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           EVENT_NAME: ${{ github.event_name }}
-          RELEASE_NAME: ${{ github.event.release.name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          RELEASE_URL: ${{ github.event.release.html_url }}
           RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
           REPOSITORY: ${{ github.repository }}
+          DOWNLOADS_CHANNEL_ID: ${{ vars.DOWNLOADS_CHANNEL_ID }}
+
         run: |
           python - <<'PY'
           import json
@@ -39,55 +36,86 @@ jobs:
           import urllib.request
           from urllib.error import HTTPError, URLError
 
-          webhook = os.environ.get("DISCORD_WEBHOOK")
+          webhook = os.environ.get("DISCORD_WEBHOOK", "").strip()
 
           if not webhook:
-              print("ERROR: DISCORD_WEBHOOK secret is missing!")
+              print("ERROR: DISCORD_WEBHOOK secret is missing.")
               sys.exit(1)
 
-          event = os.environ.get("EVENT_NAME")
+          event = os.environ.get("EVENT_NAME", "")
+          channel_id = os.environ.get("DOWNLOADS_CHANNEL_ID", "").strip()
 
-          print("NEXUS Discord Notification System")
-          print("Event:", event)
+          if channel_id:
+              downloads = f"<#{channel_id}>"
+          else:
+              downloads = "#📥・downloads"
 
           if event == "workflow_dispatch":
+
               payload = {
-                  "username": "NEXUS Update Center",
-                  "content": "NEXUS OPTIMIZER - Webhook test successful! 🚀"
+                  "username": "NEXUS UPDATE CENTER",
+                  "allowed_mentions": {"parse": []},
+                  "embeds": [{
+                      "title": "NEXUS UPDATE CENTER",
+                      "description": (
+                          "🚀 **Webhook connection successful!**\n\n"
+                          "The NEXUS notification system is working correctly."
+                      ),
+                      "color": 5763719,
+                      "footer": {
+                          "text": "NEXUS OPTIMIZER | UPDATE CENTER"
+                      }
+                  }]
               }
 
           else:
-              name = (
-                  os.environ.get("RELEASE_NAME")
-                  or os.environ.get("RELEASE_TAG")
-                  or "Unknown Version"
-              )
 
               tag = os.environ.get("RELEASE_TAG", "Unknown")
-              url = os.environ.get("RELEASE_URL", "")
-              body = os.environ.get("RELEASE_BODY") or "No release notes available."
+              body = os.environ.get("RELEASE_BODY", "").strip()
+              date = os.environ.get("RELEASE_DATE", "")
+              prerelease = os.environ.get("IS_PRERELEASE", "false").lower() == "true"
+
+              version = tag.removeprefix("v")
+              release_type = "BETA RELEASE" if prerelease else "STABLE RELEASE"
+              color = 16753920 if prerelease else 5763719
+
+              if not body:
+                  body = "No release notes are available for this version."
+
+              body = body[:3500]
+
+              description = (
+                  "A new version of NEXUS OPTIMIZER is now available.\n\n"
+                  "━━━━━━━━━━━━━━━━━━━━━━\n\n"
+                  f"**📦 Version:** `{tag}`\n"
+                  f"**🏷️ Release type:** `{release_type}`\n"
+              )
+
+              if date:
+                  description += f"**📅 Published:** {date[:10]}\n"
+
+              description += (
+                  "\n━━━━━━━━━━━━━━━━━━━━━━\n\n"
+                  "### ✨ What's New?\n"
+                  f"{body}\n\n"
+                  "━━━━━━━━━━━━━━━━━━━━━━\n\n"
+                  "### 💻 Already have NEXUS?\n"
+                  "Open **NEXUS OPTIMIZER** and use the built-in "
+                  "update function to install the latest version.\n\n"
+                  "### 📥 New to NEXUS?\n"
+                  f"Download the application in {downloads}.\n\n"
+                  "Your NEXUS experience. Always up to date. 🚀"
+              )
 
               payload = {
-                  "username": "NEXUS Update Center",
+                  "username": "NEXUS UPDATE CENTER",
+                  "allowed_mentions": {"parse": []},
                   "embeds": [{
-                      "title": f"NEXUS OPTIMIZER {name}",
-                      "url": url,
-                      "description": body[:3500],
-                      "color": 5793266,
-                      "fields": [
-                          {
-                              "name": "Version",
-                              "value": tag,
-                              "inline": True
-                          },
-                          {
-                              "name": "Repository",
-                              "value": os.environ.get("REPOSITORY", "Unknown"),
-                              "inline": True
-                          }
-                      ],
+                      "title": f"🚀 NEXUS OPTIMIZER {version}",
+                      "description": description[:4096],
+                      "color": color,
                       "footer": {
-                          "text": "NEXUS OPTIMIZER | Automatic Update System"
+                          "text": "NEXUS OPTIMIZER • AUTOMATIC UPDATE SYSTEM"
                       }
                   }]
               }
@@ -97,25 +125,22 @@ jobs:
               data=json.dumps(payload).encode("utf-8"),
               headers={
                   "Content-Type": "application/json",
-                  "User-Agent": "NEXUS-Discord-Notifier/1.0"
+                  "User-Agent": "NEXUS-Update-Center/2.0"
               },
               method="POST"
           )
 
           try:
               with urllib.request.urlopen(request, timeout=20) as response:
-                  print("SUCCESS!")
+                  print("SUCCESS: Discord notification delivered.")
                   print("HTTP Status:", response.status)
-                  print("Discord notification delivered.")
 
           except HTTPError as error:
               response_body = error.read().decode(
                   "utf-8", errors="replace"
               )
-
               print("DISCORD HTTP ERROR:", error.code)
               print("DISCORD RESPONSE:", response_body)
-
               sys.exit(1)
 
           except URLError as error:
