@@ -5,17 +5,27 @@ on:
   release:
     types: [published]
 
+  workflow_dispatch:
+    inputs:
+      test_mode:
+        description: "Send a simple webhook test message"
+        required: true
+        type: boolean
+        default: true
+
 permissions:
   contents: read
 
 jobs:
   notify:
+    name: Send Discord Notification
     runs-on: ubuntu-latest
 
     steps:
-      - name: Send Discord announcement
+      - name: Send Discord Notification
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          EVENT_NAME: ${{ github.event_name }}
           RELEASE_NAME: ${{ github.event.release.name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_URL: ${{ github.event.release.html_url }}
@@ -25,43 +35,91 @@ jobs:
           python - <<'PY'
           import json
           import os
+          import sys
           import urllib.request
+          from urllib.error import HTTPError, URLError
 
-          name = os.environ.get("RELEASE_NAME") or os.environ["RELEASE_TAG"]
-          body = os.environ.get("RELEASE_BODY") or "Keine Release-Notizen vorhanden."
+          webhook = os.environ.get("DISCORD_WEBHOOK")
 
-          payload = {
-              "username": "NEXUS Update Center",
-              "embeds": [{
-                  "title": f"🚀 NEXUS OPTIMIZER {name}",
-                  "url": os.environ["RELEASE_URL"],
-                  "description": body[:3500],
-                  "color": 5793266,
-                  "fields": [
-                      {
-                          "name": "Version",
-                          "value": os.environ["RELEASE_TAG"],
-                          "inline": True
-                      },
-                      {
-                          "name": "Repository",
-                          "value": os.environ["REPOSITORY"],
-                          "inline": True
+          if not webhook:
+              print("ERROR: DISCORD_WEBHOOK secret is missing!")
+              sys.exit(1)
+
+          event = os.environ.get("EVENT_NAME")
+
+          print("NEXUS Discord Notification System")
+          print("Event:", event)
+
+          if event == "workflow_dispatch":
+              payload = {
+                  "username": "NEXUS Update Center",
+                  "content": "NEXUS OPTIMIZER - Webhook test successful! 🚀"
+              }
+
+          else:
+              name = (
+                  os.environ.get("RELEASE_NAME")
+                  or os.environ.get("RELEASE_TAG")
+                  or "Unknown Version"
+              )
+
+              tag = os.environ.get("RELEASE_TAG", "Unknown")
+              url = os.environ.get("RELEASE_URL", "")
+              body = os.environ.get("RELEASE_BODY") or "No release notes available."
+
+              payload = {
+                  "username": "NEXUS Update Center",
+                  "embeds": [{
+                      "title": f"NEXUS OPTIMIZER {name}",
+                      "url": url,
+                      "description": body[:3500],
+                      "color": 5793266,
+                      "fields": [
+                          {
+                              "name": "Version",
+                              "value": tag,
+                              "inline": True
+                          },
+                          {
+                              "name": "Repository",
+                              "value": os.environ.get("REPOSITORY", "Unknown"),
+                              "inline": True
+                          }
+                      ],
+                      "footer": {
+                          "text": "NEXUS OPTIMIZER | Automatic Update System"
                       }
-                  ],
-                  "footer": {
-                      "text": "NEXUS OPTIMIZER • Automatic Update System"
-                  }
-              }]
-          }
+                  }]
+              }
 
           request = urllib.request.Request(
-              os.environ["DISCORD_WEBHOOK"],
+              webhook,
               data=json.dumps(payload).encode("utf-8"),
-              headers={"Content-Type": "application/json"},
+              headers={
+                  "Content-Type": "application/json",
+                  "User-Agent": "NEXUS-Discord-Notifier/1.0"
+              },
               method="POST"
           )
 
-          with urllib.request.urlopen(request, timeout=20) as response:
-              print("Discord notification sent:", response.status)
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  print("SUCCESS!")
+                  print("HTTP Status:", response.status)
+                  print("Discord notification delivered.")
+
+          except HTTPError as error:
+              response_body = error.read().decode(
+                  "utf-8", errors="replace"
+              )
+
+              print("DISCORD HTTP ERROR:", error.code)
+              print("DISCORD RESPONSE:", response_body)
+
+              sys.exit(1)
+
+          except URLError as error:
+              print("CONNECTION ERROR:", error.reason)
+              sys.exit(1)
+
           PY
