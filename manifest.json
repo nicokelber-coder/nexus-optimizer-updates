@@ -1,6 +1,6 @@
 {
-  "version": "4.7.3",
-  "package_url": "https://github.com/nicokelber-coder/nexus-optimizer-updates/releases/download/v4.7.3/nexus-data-4.7.3.zip",
-  "sha256": "595913ac5d798fdb8d8c48fab98d2133f7d1ce09dd09bd79c59b14ab80f6a7c6",
-  "notes": "NEXUS OPTIMIZER – Update 4.7.1"
+  "version": "4.7.3.1",
+  "package_url": "https://github.com/nicokelber-coder/nexus-optimizer-updates/releases/download/v4.7.3.1/nexus-data-4.7.3.1.zip",
+  "sha256": "c51f7f11dff2b73e5201275b7faf005fb4235cfba05fcd6a16177bee23135a93",
+  "notes": "New Designs,Improved theses and interface designs,New Multi-step setup, Language selection on first launch ,New Interface tutorial,Discord fixes with Role,Automatic game detection"
 }
