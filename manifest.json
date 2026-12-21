@@ -1,6 +1,6 @@
 {
-  "version": "4.7.4.4",
-  "package_url": "https://github.com/nicokelber-coder/nexus-optimizer-updates/releases/download/v4.7.4.4/nexus-data-4.7.4.4.zip",
-  "sha256": "ff5dc3bb7b26544a947450d981ea4e29f4242912818a5231e6d3ce5ed15e0ff4",
-  "notes": "test"
+  "version": "6.0.4",
+  "package_url": "https://github.com/nicokelber-coder/nexus-optimizer-updates/releases/download/v6.0.4/nexus-data-6.0.4.zip",
+  "sha256": "ea228b60923500f869f7b67dcdb764ece9a2338030510532f4f7a5aae8dda79c",
+  "notes": "Automatisch aus dem Git-Arbeitsstand erstellt. Geänderte Dateien: Seitenstruktur und Navigationsbereiche überarbeitet | Abstände, Schriftgrößen, Karten und responsive Layouts verbessert | Update-Log mit veröffentlichten Release Notes synchronisiert | FPS-HUD an das aktive App-Theme und Oberflächendesign gekoppelt | Weitere geänderte Dateien: static/NEXUS_OPTIMIZER_ICON.ico, static/modules.js, static/nexus-logo-white.png, static/nexus-logo-white.svg, static/nexus6.js, templates/discord_result.html, updates/manifest.example.json"
 }
